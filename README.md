@@ -36,7 +36,7 @@ charmatic/
 ├── CLAUDE.md                   # Pointer to AGENTS.md
 ├── DESIGN.md                   # Kodak Charmera visual design system & component registry
 ├── SECURITY.md                 # Camera safety, offline-first & binary-parser rules
-├── LICENSE, NOTICE             # Apache License 2.0, fonts and trademarks
+├── LICENSE, NOTICE             # GNU GPLv3, fonts and trademarks
 ├── docs/
 │   ├── HARDWARE.md             # USB IDs, card layout, EXIF & AVI specs
 │   ├── ARCHITECTURE.md         # Monorepo & Android technical architecture
@@ -87,6 +87,6 @@ Each merge to `main` creates a version tag and a GitHub release with a signed `.
 
 ## License
 
-The code is open source under the [Apache License 2.0](./LICENSE). You can use, change and share it, also commercially, if you keep the license and the [`NOTICE`](./NOTICE) file.
+The code is open source under the [GNU General Public License v3.0](./LICENSE) (GPL-3.0). You can use, change and share it, also commercially, if you keep the license and [`NOTICE`](./NOTICE) file and distribute any modified versions under GPL-3.0 as well.
 
 The Barlow fonts have their own license, the [SIL Open Font License](./docs/licenses/Barlow-OFL.txt). The license does not cover the Kodak and Charmera names or the camera designs, which belong to their owners.
