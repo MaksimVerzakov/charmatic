@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -42,20 +43,20 @@ class AboutSectionTest {
   }
 
   @Test
-  fun makerLineOpensThePunkTacticsWebsite() {
+  fun makerLogoOpensThePunkTacticsWebsite() {
     val opened = mutableListOf<String>()
     showSettings { opened += it }
 
-    compose.onNodeWithText("Brought to you by Punk Tactics").assertIsDisplayed().performClick()
+    compose.onNodeWithContentDescription("Punk Tactics").assertIsDisplayed().performClick()
 
     assertEquals(listOf("https://punk-tactics.github.io/"), opened)
   }
 
   @Test
-  fun makerLineDoesNothingWithoutABrowser() {
+  fun makerLogoDoesNothingWithoutABrowser() {
     showSettings { throw IllegalArgumentException("No browser") }
 
-    compose.onNodeWithText("Brought to you by Punk Tactics").performClick().assertIsDisplayed()
+    compose.onNodeWithContentDescription("Punk Tactics").performClick().assertIsDisplayed()
   }
 
   @Test
