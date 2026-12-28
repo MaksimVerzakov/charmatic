@@ -34,12 +34,6 @@ internal fun AboutSection(
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(CharmeraSpacing.Xs),
   ) {
-    Text(
-      text = "Do good. Throw it in the water.",
-      style = CharmeraTheme.type.title,
-      color = colors.inkPrimary,
-      textAlign = TextAlign.Center,
-    )
     TextButton(
       onClick = {
         // The browser loads the page, the app itself has no internet permission. Without a browser nothing happens.
@@ -59,6 +53,12 @@ internal fun AboutSection(
         textAlign = TextAlign.Center,
       )
     }
+    Text(
+      text = "Do good. Throw it in the water.",
+      style = CharmeraTheme.type.title,
+      color = colors.inkPrimary,
+      textAlign = TextAlign.Center,
+    )
     TextButton(onClick = onOpenPrivacyPolicy) {
       Text(
         text = "Privacy policy",
