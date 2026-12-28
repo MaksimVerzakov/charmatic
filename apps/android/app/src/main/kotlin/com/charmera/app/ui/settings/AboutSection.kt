@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -50,7 +51,7 @@ internal fun AboutSection(
     MakerSignature()
 
     FlowRow(
-      modifier = Modifier.padding(top = CharmeraSpacing.Md),
+      modifier = Modifier.padding(top = CharmeraSpacing.Xs),
       horizontalArrangement = Arrangement.Center,
       itemVerticalAlignment = Alignment.CenterVertically,
     ) {
@@ -78,7 +79,7 @@ internal fun AboutSection(
   }
 }
 
-/** The Punk Tactics fish above its water. It dips while pressed, and a tap opens the website. */
+/** The Punk Tactics logo with its motto beside it. The logo dips while pressed, and a tap opens the website. */
 @Composable
 private fun MakerSignature() {
   val colors = CharmeraTheme.colors
@@ -91,32 +92,26 @@ private fun MakerSignature() {
     label = "makerDip",
   )
 
-  Column(
+  Row(
     modifier = Modifier
       .clickable(interactionSource = interactions, indication = null, role = Role.Button) {
         uriHandler.openWebsite()
-      },
-    horizontalAlignment = Alignment.CenterHorizontally,
+      }
+      .padding(vertical = CharmeraSpacing.Xs),
+    horizontalArrangement = Arrangement.spacedBy(CharmeraSpacing.Lg),
+    verticalAlignment = Alignment.CenterVertically,
   ) {
-    Text(
-      text = "Brought to you by",
-      style = CharmeraTheme.type.label,
-      color = colors.inkSecondary,
-    )
     PunkTacticsLogo(
       color = colors.inkPrimary,
       modifier = Modifier
-        .padding(top = CharmeraSpacing.Md, bottom = CharmeraSpacing.Xs)
         .offset { IntOffset(0, dip.roundToPx()) }
         .semantics { contentDescription = "Punk Tactics" },
     )
-    PixelWaterline(color = colors.inkSecondary)
     Text(
-      text = "Do good. Throw it in the water.",
+      text = "Do good.\nThrow it in the water.",
       style = CharmeraTheme.type.label,
-      color = colors.inkPrimary,
-      textAlign = TextAlign.Center,
-      modifier = Modifier.padding(top = CharmeraSpacing.Md),
+      color = colors.inkSecondary,
+      modifier = Modifier.weight(1f, fill = false),
     )
   }
 }
