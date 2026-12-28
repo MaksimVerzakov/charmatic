@@ -6,10 +6,11 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -20,16 +21,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import com.charmera.app.ui.components.CharmeraEditionCard
 import com.charmera.app.ui.components.CharmeraPhotoAccessCard
@@ -51,7 +48,7 @@ import com.charmera.core.fat32.Fat32StorageStats
  * 2. Photo access, only while it is missing
  * 3. Camera storage with a subtle Clean up Charmera action (only while Charmera is connected)
  * 4. Connection and sync state
- * 5. Privacy policy link and app version footer
+ * 5. About section: Punk Tactics, privacy policy, app version
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -116,78 +113,63 @@ fun CharmeraSettingsSheet(
             },
           )
 
-          Column(
+          BoxWithConstraints(
             modifier = Modifier
               .weight(1f)
-              .fillMaxWidth()
-              .verticalScroll(rememberScrollState())
-              .padding(horizontal = CharmeraSpacing.Lg, vertical = CharmeraSpacing.Lg),
-            verticalArrangement = Arrangement.spacedBy(CharmeraSpacing.Lg),
+              .fillMaxWidth(),
           ) {
-            // 1. Select your Charmera (3D turntable stage + bottom visual previews)
-            CharmeraEditionCard(
-              selectedEdition = selectedEdition,
-              onSelectEdition = onSelectEdition,
-              onOpenBlindBox = onOpenBlindBox,
-            )
+            val viewportHeight = maxHeight
+            // The about section sits at the bottom of a tall screen and scrolls with the cards on a short one
+            Column(
+              modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = viewportHeight)
+                .padding(CharmeraSpacing.Lg),
+              verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+              Column(verticalArrangement = Arrangement.spacedBy(CharmeraSpacing.Lg)) {
+                // 1. Select your Charmera (3D turntable stage + bottom visual previews)
+                CharmeraEditionCard(
+                  selectedEdition = selectedEdition,
+                  onSelectEdition = onSelectEdition,
+                  onOpenBlindBox = onOpenBlindBox,
+                )
 
-            // 2. Photo access, only while it is missing
-            if (!hasPhotoAccess) {
-              CharmeraPhotoAccessCard(onAllow = onAllowPhotoAccess)
-            }
+                // 2. Photo access, only while it is missing
+                if (!hasPhotoAccess) {
+                  CharmeraPhotoAccessCard(onAllow = onAllowPhotoAccess)
+                }
 
-            // 3. Camera storage and clean up, only while Charmera is connected
-            CharmeraStorageCard(
-              isDeviceConnected = isDeviceConnected,
-              cameraStorageStats = cameraStorageStats,
-              cleanupState = cleanupState,
-              canCleanUp = !syncState.isRunning && !isConnecting,
-              onCleanUpCharmera = onCleanUpCharmera,
-            )
+                // 3. Camera storage and clean up, only while Charmera is connected
+                CharmeraStorageCard(
+                  isDeviceConnected = isDeviceConnected,
+                  cameraStorageStats = cameraStorageStats,
+                  cleanupState = cleanupState,
+                  canCleanUp = !syncState.isRunning && !isConnecting,
+                  onCleanUpCharmera = onCleanUpCharmera,
+                )
 
-            // 4. Connection and sync
-            CharmeraSyncCard(
-              syncState = syncState,
-              isConnecting = isConnecting,
-              isDeviceConnected = isDeviceConnected,
-              isUsbAttached = isUsbAttached,
-              cameraProblem = cameraProblem,
-              canSync = !cleanupState.isBusy,
-              onConnectCamera = onConnectCamera,
-              onCancelSync = onCancelSync,
-              onSyncNow = onSyncNow,
-            )
+                // 4. Connection and sync
+                CharmeraSyncCard(
+                  syncState = syncState,
+                  isConnecting = isConnecting,
+                  isDeviceConnected = isDeviceConnected,
+                  isUsbAttached = isUsbAttached,
+                  cameraProblem = cameraProblem,
+                  canSync = !cleanupState.isBusy,
+                  onConnectCamera = onConnectCamera,
+                  onCancelSync = onCancelSync,
+                  onSyncNow = onSyncNow,
+                )
+              }
 
-            Spacer(modifier = Modifier.weight(1f))
-          }
-
-          // 5. Privacy policy, app version & unofficial companion disclaimer
-          Column(
-            modifier = Modifier
-              .fillMaxWidth()
-              .padding(horizontal = CharmeraSpacing.Lg, vertical = CharmeraSpacing.Md),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(CharmeraSpacing.Xs),
-          ) {
-            TextButton(onClick = { showPrivacyPolicy = true }) {
-              Text(
-                text = "Privacy policy",
-                style = CharmeraTheme.type.label,
-                color = colors.inkPrimary,
+              // 5. Punk Tactics, privacy policy, app version and unofficial companion disclaimer
+              AboutSection(
+                appVersionName = appVersionName,
+                onOpenPrivacyPolicy = { showPrivacyPolicy = true },
+                modifier = Modifier.padding(top = CharmeraSpacing.Xl),
               )
             }
-            Text(
-              text = "Version $appVersionName",
-              style = CharmeraTheme.type.monoMeta,
-              color = colors.inkSecondary,
-              textAlign = TextAlign.Center,
-            )
-            Text(
-              text = "Unofficial companion for Kodak Charmera.\nNot affiliated with Eastman Kodak Co. or RETO Production Ltd.",
-              style = CharmeraTheme.type.monoMeta,
-              color = colors.inkSecondary,
-              textAlign = TextAlign.Center,
-            )
           }
         }
       }
