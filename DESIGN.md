@@ -114,7 +114,7 @@ The second blind-box series, picked with `CharmeraSeriesSwitch`. Metallic shells
   - `radius.full` = `999dp` (circular play/close/hotspot buttons, status dots)
 - **Gallery Grid:** 3 columns, or 6 from `600dp` wide (phones in landscape). Both mix plain tiles with `2x2`, `3x2` and `2x3` ones, using the patterns in `BentoGridPlanner`, and a wide gallery of two or more items never ends in a gap. Turning the phone keeps the same photos on screen.
 - **Photo and Video Viewer:** In portrait the controls sit on black above and below the picture. In landscape the picture fills the screen and the controls lie on top of it, on a soft `surface.ticker` shadow from the top and bottom edges, with the date next to the back arrow and the video times in the same row as the slider. A tap hides them together with Android's own bars, also on a video, where the play button plays and pauses.
-- **About Section:** Settings ends with the Punk Tactics pixel logo above a line of pixel water, in the theme's ink colors, then the motto and one quiet row of `Privacy policy` and version. The logo opens the Punk Tactics website and dips towards the water while pressed. It is pixel art, so draw it in whole screen pixels and never scale or smooth it.
+- **About Section:** Settings ends with the small Punk Tactics pixel logo and the motto beside it, in the theme's ink colors, then one quiet row of `Privacy policy` and version. The logo opens the Punk Tactics website and dips while pressed. It is pixel art, so draw it in whole screen pixels and never scale or smooth it.
 - **Touch Targets:** Minimum `48dp × 48dp` for all interactive controls.
 
 ---
