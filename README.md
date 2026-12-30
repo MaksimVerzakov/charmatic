@@ -6,7 +6,7 @@ An unofficial, offline Android app for the **Kodak Charmera** keychain digital c
 
 > **Disclaimer:** Charmatic is an independent, unofficial app. It is not affiliated with, endorsed by, or sponsored by Eastman Kodak Company or RETO Production Ltd.
 
-**Status:** in development, not on Google Play yet. iOS and web versions are planned, but no code exists for them.
+**Status:** version 1.0 for Android, not on Google Play yet. iOS and web versions are planned, but no code exists for them.
 
 **Needs:** Android 10 or later, a phone with USB host (OTG) support, and a Charmera with a FAT32 or exFAT card.
 
