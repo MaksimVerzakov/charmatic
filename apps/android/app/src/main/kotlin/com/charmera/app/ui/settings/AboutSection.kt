@@ -35,7 +35,7 @@ import com.charmera.app.ui.theme.CharmeraTheme
 
 internal const val MAKER_WEBSITE = "https://punk-tactics.github.io/"
 
-/** Who makes the app, its privacy policy, version and unofficial-app notice, at the end of Settings. */
+/** Privacy policy, version, unofficial-app notice and, at the very bottom of Settings, who makes the app. */
 @Composable
 internal fun AboutSection(
   appVersionName: String,
@@ -48,10 +48,7 @@ internal fun AboutSection(
     modifier = modifier.fillMaxWidth(),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    MakerSignature()
-
     FlowRow(
-      modifier = Modifier.padding(top = CharmeraSpacing.Xs),
       horizontalArrangement = Arrangement.Center,
       itemVerticalAlignment = Alignment.CenterVertically,
     ) {
@@ -76,12 +73,13 @@ internal fun AboutSection(
       color = colors.inkSecondary,
       textAlign = TextAlign.Center,
     )
+    MakerSignature(modifier = Modifier.padding(top = CharmeraSpacing.Lg))
   }
 }
 
 /** The Punk Tactics logo with its motto beside it. The logo dips while pressed, and a tap opens the website. */
 @Composable
-private fun MakerSignature() {
+private fun MakerSignature(modifier: Modifier = Modifier) {
   val colors = CharmeraTheme.colors
   val uriHandler = LocalUriHandler.current
   val interactions = remember { MutableInteractionSource() }
@@ -93,7 +91,7 @@ private fun MakerSignature() {
   )
 
   Row(
-    modifier = Modifier
+    modifier = modifier
       .clickable(interactionSource = interactions, indication = null, role = Role.Button) {
         uriHandler.openWebsite()
       }
@@ -102,7 +100,7 @@ private fun MakerSignature() {
     verticalAlignment = Alignment.CenterVertically,
   ) {
     PunkTacticsLogo(
-      color = colors.inkPrimary,
+      color = colors.inkSecondary,
       modifier = Modifier
         .offset { IntOffset(0, dip.roundToPx()) }
         .semantics { contentDescription = "Punk Tactics" },
