@@ -50,6 +50,7 @@
 ## 3. Conventional Commits & Tag-Driven Semantic Versioning
 
 - Use Conventional Commits for all commits and PR titles (`feat:`, `fix:`, `feat!:`, `chore:`, `docs:`, `refactor:`, `test:`).
+- A `!` after the type in the PR title (`feat!:`) triggers a **major** version bump `X.0.0` on merge.
 - Do **not** manually bump hardcoded version strings inside feature branches (avoids merge conflicts across PRs).
 - Merging to `main` triggers `.github/workflows/release.yml`, which inspects the latest `vX.Y.Z` Git tag and the merged commit message to tag and push the next semantic version automatically.
 
