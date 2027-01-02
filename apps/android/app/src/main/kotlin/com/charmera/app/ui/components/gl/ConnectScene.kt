@@ -123,19 +123,37 @@ internal object ConnectScene {
       Matrix.rotateM(it, 0, 18f, 0f, 1f, 0f)
     }
 
+    val curve = cableCurve(layout.portSide, cameraPlug, phonePlug, sway = sin(idle * 0.9f) * 0.22f * waiting)
+    return ConnectPlacement(camera, cameraPlug, phonePlug, cableVertices(curve))
+  }
+
+  /**
+   * Where a card can lie on the waiting cable, in pixels. The curve is nearly straight there, so the two ends that stay
+   * in sight line up as one cable.
+   */
+  fun cardSpot(layout: ConnectLayout): Pair<Float, Float> {
+    val placement = place(layout, ConnectFrame())
+    // To the side, a little further from the camera's plug
+    val at = if (layout.portSide == PhonePortSide.BOTTOM) 0.5f else 0.62f
+    val point = FloatArray(3)
+    cableCurve(layout.portSide, placement.cameraPlug, placement.phonePlug, sway = 0f).at(at, point, FloatArray(3))
+    val unit = unitsPerPixel(layout)
+    return Pair(point[0] / unit + layout.width / 2f, layout.height / 2f - point[1] / unit)
+  }
+
+  private fun cableCurve(portSide: PhonePortSide, cameraPlug: FloatArray, phonePlug: FloatArray, sway: Float): CableCurve {
     val start = plugEnd(cameraPlug)
     val end = plugEnd(phonePlug)
     val distance = sqrt((end[0] - start[0]) * (end[0] - start[0]) + (end[1] - start[1]) * (end[1] - start[1]))
-    val sway = sin(idle * 0.9f) * 0.22f * waiting
     // To the side the cable hangs down first, and a long pull would take it off the short screen
-    val startPull = if (layout.portSide == PhonePortSide.BOTTOM) 0.62f else 0.3f
-    val curve = CableCurve(
+    val startPull = if (portSide == PhonePortSide.BOTTOM) 0.5f else 0.3f
+    val endPull = if (portSide == PhonePortSide.BOTTOM) 0.5f else 0.4f
+    return CableCurve(
       start = start,
       startControl = start + plugBack(cameraPlug, distance * startPull) + floatArrayOf(sway, 0f, 0f),
-      endControl = end + plugBack(phonePlug, distance * 0.62f) + floatArrayOf(0f, sway, 0f),
+      endControl = end + plugBack(phonePlug, distance * endPull) + floatArrayOf(-sway, 0f, 0f),
       end = end,
     )
-    return ConnectPlacement(camera, cameraPlug, phonePlug, cableVertices(curve))
   }
 
   /** Everything but the camera and the cable. Plugs point up, with their tip in the origin. */
