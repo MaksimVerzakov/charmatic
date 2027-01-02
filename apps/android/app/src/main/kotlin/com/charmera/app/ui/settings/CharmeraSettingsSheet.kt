@@ -29,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
 import com.charmera.app.ui.components.CharmeraEditionCard
-import com.charmera.app.ui.components.CharmeraPhotoAccessCard
 import com.charmera.app.ui.components.CharmeraStorageCard
 import com.charmera.app.ui.components.CharmeraSyncCard
 import com.charmera.app.ui.components.CharmeraTopBar
@@ -45,10 +44,9 @@ import com.charmera.core.fat32.Fat32StorageStats
 /**
  * Minimal live-themed Settings screen opened from the top-right Charmera icon in the header:
  * 1. Select your Charmera (interactive 3D tilt render + bottom visual previews)
- * 2. Photo access, only while it is missing
- * 3. Camera storage with a subtle Clean up Charmera action (only while Charmera is connected)
- * 4. Connection and sync state
- * 5. About section: Punk Tactics, privacy policy, app version
+ * 2. Camera storage with a subtle Clean up Charmera action (only while Charmera is connected)
+ * 3. Connection and sync state
+ * 4. About section: Punk Tactics, privacy policy, app version
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,8 +67,6 @@ fun CharmeraSettingsSheet(
   onSyncNow: () -> Unit,
   onCleanUpCharmera: () -> Unit,
   onClose: () -> Unit,
-  hasPhotoAccess: Boolean = true,
-  onAllowPhotoAccess: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   val colors = CharmeraTheme.colors
@@ -135,12 +131,7 @@ fun CharmeraSettingsSheet(
                   onOpenBlindBox = onOpenBlindBox,
                 )
 
-                // 2. Photo access, only while it is missing
-                if (!hasPhotoAccess) {
-                  CharmeraPhotoAccessCard(onAllow = onAllowPhotoAccess)
-                }
-
-                // 3. Camera storage and clean up, only while Charmera is connected
+                // 2. Camera storage and clean up, only while Charmera is connected
                 CharmeraStorageCard(
                   isDeviceConnected = isDeviceConnected,
                   cameraStorageStats = cameraStorageStats,
@@ -149,7 +140,7 @@ fun CharmeraSettingsSheet(
                   onCleanUpCharmera = onCleanUpCharmera,
                 )
 
-                // 4. Connection and sync
+                // 3. Connection and sync
                 CharmeraSyncCard(
                   syncState = syncState,
                   isConnecting = isConnecting,
@@ -163,7 +154,7 @@ fun CharmeraSettingsSheet(
                 )
               }
 
-              // 5. Punk Tactics, privacy policy, app version and unofficial companion disclaimer
+              // 4. Punk Tactics, privacy policy, app version and unofficial companion disclaimer
               AboutSection(
                 appVersionName = appVersionName,
                 onOpenPrivacyPolicy = { showPrivacyPolicy = true },
