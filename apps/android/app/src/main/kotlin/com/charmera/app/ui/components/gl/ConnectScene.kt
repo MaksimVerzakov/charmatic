@@ -4,6 +4,7 @@ import android.opengl.Matrix
 import kotlin.math.PI
 import kotlin.math.atan
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -25,7 +26,7 @@ internal data class ConnectLayout(
 
 /** What one picture of the scene looks like. */
 internal data class ConnectFrame(
-  /** Runs all the time, for the gentle movement of the cable. */
+  /** Runs all the time, for the cable that reaches for both ports while it waits. */
   val idleSeconds: Float = 0f,
   /** 0 = both plugs wait in front of their ports, 1 = both are in. */
   val plugged: Float = 0f,
@@ -70,9 +71,15 @@ internal object ConnectScene {
   private const val CABLE_RADIUS = 0.15f
 
   /** From the plug's tip to its port while it waits, and how far it goes in. */
-  private const val WAITING_GAP = 0.55f
-  private const val NUDGE = 0.17f
+  private const val WAITING_GAP = 0.8f
   private const val PLUGGED_DEPTH = METAL_LENGTH - 0.03f
+
+  /** While it waits, the cable plugs in this far, up to just before the ports, and comes back. */
+  private const val REACH = 0.34f
+  private const val REACH_SECONDS = 2.4f
+
+  /** Slower than the real plugging in, because it never stops. */
+  private const val REACH_SPEED = 7f
 
   private const val CABLE_RINGS = 72
   private const val CABLE_SIDES = 14
@@ -94,19 +101,16 @@ internal object ConnectScene {
     fun x(pixels: Float) = (pixels - layout.width / 2f) * unit
     fun y(pixels: Float) = (layout.height / 2f - pixels) * unit
 
-    val idle = frame.idleSeconds
-    val waiting = 1f - frame.plugged
-    val bob = sin(idle * 1.3f) * 0.05f
-    fun gap(phase: Float) = mix(WAITING_GAP + sin(idle * 2.1f + phase) * NUDGE, -PLUGGED_DEPTH, frame.plugged)
+    val gap = mix(WAITING_GAP, -PLUGGED_DEPTH, mix(reach(frame.idleSeconds), 1f, frame.plugged))
 
     val camera = FloatArray(16).also {
       Matrix.setIdentityM(it, 0)
-      Matrix.translateM(it, 0, x(layout.cameraX), y(layout.cameraY) + bob, 0f)
+      Matrix.translateM(it, 0, x(layout.cameraX), y(layout.cameraY), 0f)
       Matrix.rotateM(it, 0, frame.pitchDeg, 1f, 0f, 0f)
       Matrix.rotateM(it, 0, frame.yawDeg, 0f, 1f, 0f)
     }
     val cameraPlug = camera.copyOf().also {
-      Matrix.translateM(it, 0, PORT_X, -Charmera3dMeshBuilder.BODY_H / 2f - gap(0f), PORT_Z)
+      Matrix.translateM(it, 0, PORT_X, -Charmera3dMeshBuilder.BODY_H / 2f - gap, PORT_Z)
     }
 
     val roll = when (layout.portSide) {
@@ -119,11 +123,11 @@ internal object ConnectScene {
       Matrix.translateM(it, 0, x(layout.portX), y(layout.portY), 0f)
       Matrix.rotateM(it, 0, roll, 0f, 0f, 1f)
       // The plug points along its own Y axis, so this keeps it short of the edge of the screen
-      Matrix.translateM(it, 0, 0f, -gap(2.4f), 0f)
+      Matrix.translateM(it, 0, 0f, -gap, 0f)
       Matrix.rotateM(it, 0, 18f, 0f, 1f, 0f)
     }
 
-    val curve = cableCurve(layout.portSide, cameraPlug, phonePlug, sway = sin(idle * 0.9f) * 0.22f * waiting)
+    val curve = cableCurve(layout.portSide, cameraPlug, phonePlug)
     return ConnectPlacement(camera, cameraPlug, phonePlug, cableVertices(curve))
   }
 
@@ -136,12 +140,12 @@ internal object ConnectScene {
     // To the side, a little further from the camera's plug
     val at = if (layout.portSide == PhonePortSide.BOTTOM) 0.5f else 0.62f
     val point = FloatArray(3)
-    cableCurve(layout.portSide, placement.cameraPlug, placement.phonePlug, sway = 0f).at(at, point, FloatArray(3))
+    cableCurve(layout.portSide, placement.cameraPlug, placement.phonePlug).at(at, point, FloatArray(3))
     val unit = unitsPerPixel(layout)
     return Pair(point[0] / unit + layout.width / 2f, layout.height / 2f - point[1] / unit)
   }
 
-  private fun cableCurve(portSide: PhonePortSide, cameraPlug: FloatArray, phonePlug: FloatArray, sway: Float): CableCurve {
+  private fun cableCurve(portSide: PhonePortSide, cameraPlug: FloatArray, phonePlug: FloatArray): CableCurve {
     val start = plugEnd(cameraPlug)
     val end = plugEnd(phonePlug)
     val distance = sqrt((end[0] - start[0]) * (end[0] - start[0]) + (end[1] - start[1]) * (end[1] - start[1]))
@@ -150,8 +154,8 @@ internal object ConnectScene {
     val endPull = if (portSide == PhonePortSide.BOTTOM) 0.5f else 0.4f
     return CableCurve(
       start = start,
-      startControl = start + plugBack(cameraPlug, distance * startPull) + floatArrayOf(sway, 0f, 0f),
-      endControl = end + plugBack(phonePlug, distance * endPull) + floatArrayOf(-sway, 0f, 0f),
+      startControl = start + plugBack(cameraPlug, distance * startPull),
+      endControl = end + plugBack(phonePlug, distance * endPull),
       end = end,
     )
   }
@@ -270,6 +274,15 @@ internal object ConnectScene {
       }
     }
     return out
+  }
+
+  /** The movement of a spring without bounce, like plugging in, first out to [REACH] and then back. */
+  private fun reach(seconds: Float): Float {
+    val half = REACH_SECONDS / 2f
+    val inCycle = seconds % REACH_SECONDS
+    val t = REACH_SPEED * (inCycle % half)
+    val left = (1f + t) * exp(-t)
+    return REACH * if (inCycle < half) 1f - left else left
   }
 
   private fun mix(from: Float, to: Float, amount: Float) = from + (to - from) * amount

@@ -55,6 +55,19 @@ class ConnectSceneTest {
   }
 
   @Test
+  fun theWaitingCableReachesForBothPortsWithoutTouchingThem() {
+    val layout = layout(PhonePortSide.BOTTOM)
+    val frames = (0..48).map { ConnectScene.place(layout, ConnectFrame(idleSeconds = it / 10f)) }
+    val cameraGaps = frames.map { layout.toPixels(it.cameraPlug).second - layout.toPixels(it.camera, y = -Charmera3dMeshBuilder.BODY_H / 2f).second }
+    val phoneGaps = frames.map { layout.portY - layout.toPixels(it.phonePlug).second }
+    for (gaps in listOf(cameraGaps, phoneGaps)) {
+      assertTrue("touches: ${gaps.min()}", gaps.min() > 5f)
+      assertTrue("barely moves", gaps.max() - gaps.min() > 40f)
+    }
+    assertTrue("the camera moves", frames.all { it.camera.contentEquals(frames.first().camera) })
+  }
+
+  @Test
   fun theCableKeepsItsMeshInEveryFrame() {
     for (side in PhonePortSide.entries) {
       val mesh = ConnectScene.cableMesh(layout(side)).mesh
