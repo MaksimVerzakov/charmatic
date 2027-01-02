@@ -130,6 +130,23 @@ internal object Charmera3dMeshBuilder {
     return b.build()
   }
 
+  /** Builds a flat shape with half-round ends facing down, for the ports in the camera's base. */
+  fun buildPillFacingDown(width: Float, depth: Float, cx: Float, cy: Float, cz: Float, endSegments: Int = 12): GlMeshData {
+    val b = Builder()
+    val r = depth * 0.5f
+    val halfStraight = (width * 0.5f - r).coerceAtLeast(0f)
+    val center = b.addVertex(cx, cy, cz, 0f, -1f, 0f, 0.5f, 0.5f)
+    val rim = (0..1).flatMap { end ->
+      (0..endSegments).map { i ->
+        val angle = (end + i.toDouble() / endSegments) * PI - PI / 2
+        val x = cos(angle).toFloat() * r + if (end == 0) halfStraight else -halfStraight
+        b.addVertex(cx + x, cy, cz + sin(angle).toFloat() * r, 0f, -1f, 0f, 0.5f, 0.5f)
+      }
+    }
+    rim.indices.forEach { i -> b.addTriangle(center, rim[i], rim[(i + 1) % rim.size]) }
+    return b.build()
+  }
+
   /**
    * Builds a smooth beveled/rounded rectangular box (`width × height × depth`) with curved corner
    * edges and smooth normals so studio specular highlights roll naturally along every bevel.
@@ -934,18 +951,6 @@ internal object Charmera3dMeshBuilder {
     parts += CharmeraMeshPart(
       mesh = buildRoundedBox(0.28f, 0.03f, 0.14f, radius = 0.02f, cx = 2.04f, cy = topY + 0.008f, cz = 0.06f, bevelSegments = 1),
       material = topWellMat,
-      renderPass = 2,
-    )
-
-    // 6. Right-Side Recessed USB-C Port (no keychain hole!)
-    parts += CharmeraMeshPart(
-      mesh = buildRoundedBox(0.04f, 0.18f, 0.48f, radius = 0.04f, cx = rightX - 0.005f, cy = -0.26f, cz = 0f, bevelSegments = 1),
-      material = CharmeraMaterialSpec(r = 0.56f, g = 0.60f, b = 0.66f, roughness = 0.28f, metalness = 0.80f),
-      renderPass = 2,
-    )
-    parts += CharmeraMeshPart(
-      mesh = buildRoundedBox(0.05f, 0.11f, 0.36f, radius = 0.02f, cx = rightX + 0.004f, cy = -0.26f, cz = 0f, bevelSegments = 1),
-      material = CharmeraMaterialSpec(r = 0.05f, g = 0.06f, b = 0.08f, roughness = 0.60f),
       renderPass = 2,
     )
 

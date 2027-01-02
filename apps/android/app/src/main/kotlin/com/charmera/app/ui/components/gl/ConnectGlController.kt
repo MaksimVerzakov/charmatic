@@ -66,7 +66,7 @@ internal class ConnectGlController(initialEdition: BlindBoxEdition) : GlStageCon
     gl.beginFrame(width, height, ConnectScene.camera(current))
     for ((what, part) in parts) {
       when (what) {
-        ConnectObject.CAMERA_PORT -> gl.drawPart(part, placement.camera, texId = 0)
+        ConnectObject.CAMERA_BASE -> gl.drawPart(part, placement.camera, texId = 0)
         else -> {
           val tint = gripRgb.takeIf { what == ConnectObject.PLUG_GRIP }
           gl.drawPart(part, placement.cameraPlug, texId = 0, tint = tint)

@@ -62,7 +62,7 @@ private val MaxCardWidth = 320.dp
 private val MaxCameraWidth = 400.dp
 
 /**
- * The gallery before the first sync: the picked camera in 3D and a cable that runs behind one card to the edge of the
+ * The gallery before the first sync: one card, the picked camera in 3D, and a cable from it to the edge of the
  * screen where the phone's own port is. Plugging in the camera plugs in the cable on screen, and the card then shows
  * the sync. Everything else waits in Settings.
  */
@@ -113,12 +113,13 @@ internal fun ConnectCharmeraScreen(
           .fillMaxWidth()
           .height(screenHeight)
           .layout { measurable, limits ->
-            // Centered on the point that the cable runs through
             val placeable = measurable.measure(limits.copy(minWidth = 0, minHeight = 0))
+            val (x, y) = cardCenter(layout)
             layout(limits.maxWidth, limits.maxHeight) {
+              // Large text makes the card grow downwards instead of under the top bar
               placeable.place(
-                x = (layout.cardX - placeable.width / 2f).toInt(),
-                y = (layout.cardY - placeable.height / 2f).toInt(),
+                x = (x - placeable.width / 2f).toInt(),
+                y = (y - placeable.height / 2f).toInt().coerceAtLeast(CharmeraSpacing.Lg.roundToPx()),
               )
             }
           }
@@ -178,10 +179,8 @@ internal fun connectLayout(
       width = width,
       height = height + below,
       cameraX = width * 0.5f,
-      cameraY = height * 0.2f,
-      cameraWidth = minOf(width * 0.64f, height * 0.36f, maxCameraWidth),
-      cardX = width * 0.5f,
-      cardY = height * 0.59f,
+      cameraY = height * 0.34f,
+      cameraWidth = minOf(width * 0.7f, height * 0.36f, maxCameraWidth),
       portX = width * 0.5f,
       portY = (height + below).toFloat(),
       portSide = portSide,
@@ -193,14 +192,19 @@ internal fun connectLayout(
     width = width,
     height = height + below,
     cameraX = across(0.19f),
-    cameraY = height * 0.27f,
-    cameraWidth = minOf(width * 0.27f, height * 0.8f),
-    cardX = across(0.56f),
-    cardY = height * 0.5f,
+    cameraY = height * 0.25f,
+    cameraWidth = minOf(width * 0.27f, height * 0.76f),
     portX = across(1f),
     portY = height * 0.42f,
     portSide = portSide,
   )
+}
+
+/** Clear of the camera and the cable, which both show in full. */
+private fun cardCenter(layout: ConnectLayout): Pair<Float, Float> = when (layout.portSide) {
+  PhonePortSide.BOTTOM -> Pair(layout.width * 0.5f, layout.height * 0.11f)
+  PhonePortSide.RIGHT -> Pair(layout.width * 0.58f, layout.height * 0.28f)
+  PhonePortSide.LEFT -> Pair(layout.width * 0.42f, layout.height * 0.28f)
 }
 
 @Composable

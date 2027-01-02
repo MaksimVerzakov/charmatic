@@ -17,9 +17,6 @@ internal data class ConnectLayout(
   val cameraX: Float,
   val cameraY: Float,
   val cameraWidth: Float,
-  /** The middle of the card. The cable runs behind it. */
-  val cardX: Float,
-  val cardY: Float,
   /** The point on the edge of the surface where the phone's port is. */
   val portX: Float,
   val portY: Float,
@@ -37,7 +34,7 @@ internal data class ConnectFrame(
 )
 
 /** What a part belongs to, and where its color comes from. */
-internal enum class ConnectObject { CAMERA_PORT, PLUG_METAL, PLUG_GRIP, CABLE }
+internal enum class ConnectObject { CAMERA_BASE, PLUG_METAL, PLUG_GRIP, CABLE }
 
 /** The places of everything that moves, for one [ConnectFrame]. */
 internal class ConnectPlacement(
@@ -60,7 +57,12 @@ internal object ConnectScene {
 
   private const val EYE_Z = 30f
 
-  private const val PORT_X = 0.25f
+  // Measured from photos of the real base, seen with the lens side in front: the port near the right end, then the
+  // reset hole, then the card slot, all in one row a little towards the lens side
+  private const val PORT_X = 1.78f
+  private const val PORT_Z = 0.16f
+  private const val RESET_X = 0.64f
+  private const val CARD_SLOT_X = -0.92f
   private const val METAL_LENGTH = 0.65f
   private const val GRIP_LENGTH = 1.35f
   private const val RELIEF_LENGTH = 0.35f
@@ -104,7 +106,7 @@ internal object ConnectScene {
       Matrix.rotateM(it, 0, frame.yawDeg, 0f, 1f, 0f)
     }
     val cameraPlug = camera.copyOf().also {
-      Matrix.translateM(it, 0, PORT_X, -Charmera3dMeshBuilder.BODY_H / 2f - gap(0f), 0f)
+      Matrix.translateM(it, 0, PORT_X, -Charmera3dMeshBuilder.BODY_H / 2f - gap(0f), PORT_Z)
     }
 
     val roll = when (layout.portSide) {
@@ -121,24 +123,20 @@ internal object ConnectScene {
       Matrix.rotateM(it, 0, 18f, 0f, 1f, 0f)
     }
 
-    // Leaves the camera's plug, runs sideways behind the card, and comes back to the phone's plug
-    val towardsPort = if (layout.portSide == PhonePortSide.LEFT) -1f else 1f
-    val sway = sin(idle * 0.9f) * 0.35f * waiting
-    val middle = floatArrayOf(x(layout.cardX), y(layout.cardY), 0f)
-    val sideways = floatArrayOf(towardsPort * (MIDDLE_PULL + sway), 0f, 0f)
+    val start = plugEnd(cameraPlug)
+    val end = plugEnd(phonePlug)
+    val distance = sqrt((end[0] - start[0]) * (end[0] - start[0]) + (end[1] - start[1]) * (end[1] - start[1]))
+    val sway = sin(idle * 0.9f) * 0.22f * waiting
+    // To the side the cable hangs down first, and a long pull would take it off the short screen
+    val startPull = if (layout.portSide == PhonePortSide.BOTTOM) 0.62f else 0.3f
     val curve = CableCurve(
-      start = plugEnd(cameraPlug),
-      startPull = plugBack(cameraPlug, END_PULL),
-      middle = middle,
-      middlePull = sideways,
-      end = plugEnd(phonePlug),
-      endPull = plugBack(phonePlug, END_PULL),
+      start = start,
+      startControl = start + plugBack(cameraPlug, distance * startPull) + floatArrayOf(sway, 0f, 0f),
+      endControl = end + plugBack(phonePlug, distance * 0.62f) + floatArrayOf(0f, sway, 0f),
+      end = end,
     )
     return ConnectPlacement(camera, cameraPlug, phonePlug, cableVertices(curve))
   }
-
-  private const val MIDDLE_PULL = 3.6f
-  private const val END_PULL = 2.2f
 
   /** Everything but the camera and the cable. Plugs point up, with their tip in the origin. */
   fun buildParts(): List<Pair<ConnectObject, CharmeraMeshPart>> = buildList {
@@ -148,9 +146,12 @@ internal object ConnectScene {
     fun part(mesh: GlMeshData, material: CharmeraMaterialSpec) = CharmeraMeshPart(mesh, material, renderPass = 1)
 
     val base = -Charmera3dMeshBuilder.BODY_H / 2f
-    // A metal rim around a dark opening, flush with the base
-    add(ConnectObject.CAMERA_PORT to part(Charmera3dMeshBuilder.buildRoundedBox(1.02f, 0.03f, 0.42f, radius = 0.013f, cx = PORT_X, cy = base), metal))
-    add(ConnectObject.CAMERA_PORT to part(Charmera3dMeshBuilder.buildRoundedBox(0.92f, 0.04f, 0.32f, radius = 0.015f, cx = PORT_X, cy = base), hole))
+    fun opening(width: Float, depth: Float, x: Float, height: Float, material: CharmeraMaterialSpec) =
+      add(ConnectObject.CAMERA_BASE to part(Charmera3dMeshBuilder.buildPillFacingDown(width, depth, x, base - height, PORT_Z), material))
+    opening(1.00f, 0.38f, PORT_X, 0.012f, metal)
+    opening(0.88f, 0.27f, PORT_X, 0.024f, hole)
+    opening(0.13f, 0.13f, RESET_X, 0.012f, hole)
+    opening(1.22f, 0.15f, CARD_SLOT_X, 0.012f, hole)
 
     add(ConnectObject.PLUG_METAL to part(Charmera3dMeshBuilder.buildRoundedBox(0.84f, METAL_LENGTH + 0.1f, 0.26f, radius = 0.11f, cy = -(METAL_LENGTH + 0.1f) / 2f, bevelSegments = 4), metal))
     add(
@@ -196,27 +197,22 @@ internal object ConnectScene {
   /** [length] units away from a plug, in the direction its cable leaves. */
   private fun plugBack(plug: FloatArray, length: Float) = FloatArray(3) { -plug[4 + it] * length }
 
-  /** Two Bézier curves that meet in the middle without a kink. Pulls are relative to their point. */
+  private operator fun FloatArray.plus(other: FloatArray) = FloatArray(3) { this[it] + other[it] }
+
+  /** One Bézier curve, so the cable has no kinks. */
   private class CableCurve(
     private val start: FloatArray,
-    private val startPull: FloatArray,
-    private val middle: FloatArray,
-    private val middlePull: FloatArray,
+    private val startControl: FloatArray,
+    private val endControl: FloatArray,
     private val end: FloatArray,
-    private val endPull: FloatArray,
   ) {
     /** Writes the point at [t], from 0 to 1, and the direction of the cable there. */
     fun at(t: Float, point: FloatArray, direction: FloatArray) {
-      val isFirst = t < 0.5f
-      val s = if (isFirst) t * 2f else t * 2f - 1f
-      val r = 1f - s
+      val r = 1f - t
       for (i in 0..2) {
-        val p0 = if (isFirst) start[i] else middle[i]
-        val p1 = if (isFirst) start[i] + startPull[i] else middle[i] + middlePull[i]
-        val p2 = if (isFirst) middle[i] - middlePull[i] else end[i] + endPull[i]
-        val p3 = if (isFirst) middle[i] else end[i]
-        point[i] = r * r * r * p0 + 3f * r * r * s * p1 + 3f * r * s * s * p2 + s * s * s * p3
-        direction[i] = r * r * (p1 - p0) + 2f * r * s * (p2 - p1) + s * s * (p3 - p2)
+        point[i] = r * r * r * start[i] + 3f * r * r * t * startControl[i] + 3f * r * t * t * endControl[i] + t * t * t * end[i]
+        direction[i] = r * r * (startControl[i] - start[i]) + 2f * r * t * (endControl[i] - startControl[i]) +
+          t * t * (end[i] - endControl[i])
       }
     }
   }
