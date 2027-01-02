@@ -43,14 +43,44 @@ class EmptyGalleryTest {
     }
   }
 
+  private fun showSettings() {
+    compose.setContent {
+      CompositionLocalProvider(LocalInspectionMode provides true) {
+        CharmeraAppShell(initialShowSettings = true, onSelectEdition = { pickedEdition = it })
+      }
+    }
+  }
+
   @Test
-  fun emptyGalleryOffersCameraPickerAndConnectWithoutModeSwitch() {
+  fun emptyGalleryOnlyAsksToConnect() {
     show(PhoneGalleryUiState(isLoadingGallery = false))
 
-    compose.onNodeWithText("Select your Charmera").assertIsDisplayed()
-    compose.onNodeWithText("Connect Charmera").assertIsDisplayed()
+    compose.onNodeWithText("Connect your Charmera").assertIsDisplayed()
+    compose.onNodeWithText("Select your Charmera").assertDoesNotExist()
+    compose.onNodeWithText("Sync Charmera").assertDoesNotExist()
     compose.onNodeWithContentDescription("Videos").assertDoesNotExist()
+  }
 
+  @Test
+  @Config(qualifiers = "w844dp-h390dp-land")
+  fun emptyGalleryFitsInLandscape() {
+    show(PhoneGalleryUiState(isLoadingGallery = false))
+
+    compose.onNodeWithText("Connect your Charmera").assertIsDisplayed()
+  }
+
+  @Test
+  fun emptyGallerySaysWhyTheCameraCannotBeRead() {
+    show(PhoneGalleryUiState(isLoadingGallery = false, cameraProblem = "Can't read this Charmera."))
+
+    compose.onNodeWithText("Can't read this Charmera.").assertIsDisplayed()
+  }
+
+  @Test
+  fun settingsOfferTheCameraPicker() {
+    showSettings()
+
+    compose.onNodeWithText("Select your Charmera").assertIsDisplayed()
     val other = BlindBoxEdition.entries[1]
     compose.onNodeWithContentDescription(other.displayName).performClick()
     assertEquals(other, pickedEdition)
@@ -58,7 +88,7 @@ class EmptyGalleryTest {
 
   @Test
   fun seriesSwitchPicksThatSeriesAndReturnsToTheEarlierCamera() {
-    show(PhoneGalleryUiState(isLoadingGallery = false))
+    showSettings()
     val earlier = CharmeraSeries.FLING_1987.editions[1]
     compose.onNodeWithContentDescription(earlier.displayName).performClick()
 
@@ -121,14 +151,14 @@ class EmptyGalleryTest {
 
     compose.onNodeWithContentDescription("Videos").performClick()
     compose.onNodeWithText("No videos yet").assertIsDisplayed()
-    compose.onNodeWithText("Select your Charmera").assertDoesNotExist()
+    compose.onNodeWithText("Connect your Charmera").assertDoesNotExist()
   }
 
   @Test
   fun connectedCameraOffersSyncWithoutRepeatingIt() {
     show(PhoneGalleryUiState(isLoadingGallery = false, isCameraMounted = true))
 
-    compose.onNodeWithText("Charmera connected").assertIsDisplayed()
+    compose.onNodeWithText("Connect your Charmera").assertDoesNotExist()
     compose.onNodeWithText("Sync now").assertIsDisplayed()
     compose.onNodeWithText("Ready to sync").assertDoesNotExist()
   }

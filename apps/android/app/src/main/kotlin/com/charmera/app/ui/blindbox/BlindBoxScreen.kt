@@ -1,8 +1,6 @@
 package com.charmera.app.ui.blindbox
 
 import android.app.Activity
-import android.content.Context
-import android.provider.Settings
 import android.view.TextureView
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -67,6 +65,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
+import com.charmera.app.ui.areAnimationsOff
 import com.charmera.app.ui.components.CharmeraButtonVariant
 import com.charmera.app.ui.components.CharmeraPillButton
 import com.charmera.app.ui.components.CharmeraStageMotionEffect
@@ -475,9 +474,6 @@ private fun Modifier.quietClickable(label: String, onClick: () -> Unit): Modifie
   role = Role.Button,
   onClick = onClick,
 )
-
-private fun areAnimationsOff(context: Context): Boolean =
-  Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
 private val EditionListSaver = listSaver<List<BlindBoxEdition>, String>(
   save = { editions -> editions.map { it.name } },

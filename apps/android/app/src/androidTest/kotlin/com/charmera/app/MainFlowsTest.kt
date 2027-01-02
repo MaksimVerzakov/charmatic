@@ -47,7 +47,7 @@ class MainFlowsTest {
     find(By.text("Skip")).click()
     // With access, the photos of earlier tests would show too
     find(By.res(Pattern.compile(".*:id/permission_deny_button"))).click()
-    find(By.text("Plug in over USB-C to sync."))
+    find(By.text("Connect your Charmera"))
   }
 
   @Test

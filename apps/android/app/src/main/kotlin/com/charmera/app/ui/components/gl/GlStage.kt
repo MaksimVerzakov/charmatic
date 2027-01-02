@@ -372,6 +372,20 @@ internal class GlToolkit {
     )
   }
 
+  /** Replaces the vertices of [part] with as many new ones, for a mesh that changes its shape. */
+  fun updateVertices(part: GpuPart, vertices: FloatArray) {
+    val buffer = ByteBuffer.allocateDirect(vertices.size * 4)
+      .order(ByteOrder.nativeOrder())
+      .asFloatBuffer()
+      .apply {
+        put(vertices)
+        position(0)
+      }
+    GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, part.vbo)
+    GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, vertices.size * 4, buffer, GLES30.GL_DYNAMIC_DRAW)
+    GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, 0)
+  }
+
   fun uploadTexture(bitmap: Bitmap, generateMipmaps: Boolean = true): Int {
     val ids = IntArray(1)
     GLES30.glGenTextures(1, ids, 0)
