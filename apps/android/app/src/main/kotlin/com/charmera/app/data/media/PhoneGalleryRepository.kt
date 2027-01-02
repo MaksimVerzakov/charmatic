@@ -81,7 +81,7 @@ object PhoneMediaGrouper {
  * `Movies/Charmatic`, `Pictures/Charmatic`, and legacy `DCIM/Charmatic` via Android `MediaStore`,
  * observing external changes (including deletions from Google Photos or the Files app).
  *
- * Without [PhotoAccess], `MediaStore` returns only what this installation saved. Imports from before a
+ * The app has no photo permission, so `MediaStore` returns only what this installation saved. Imports from before a
  * reinstall then stay in the phone's gallery but don't show here.
  */
 class PhoneGalleryRepository(

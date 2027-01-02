@@ -72,7 +72,6 @@ import com.charmera.app.data.media.PhoneMediaItem
 import com.charmera.app.data.media.ThumbnailLoader
 import com.charmera.app.data.prefs.AppPreferences
 import com.charmera.app.data.sync.CameraCleanupPlan
-import com.charmera.app.data.sync.SyncPreferences
 import com.charmera.app.ui.blindbox.BlindBoxScreen
 import com.charmera.app.ui.components.CharmeraBottomBar
 import com.charmera.app.ui.components.CharmeraButtonVariant
@@ -117,7 +116,6 @@ fun CharmeraApp(
 ) {
   val context = LocalContext.current
   val appPrefs = remember(context) { AppPreferences.getInstance(context) }
-  val syncPrefs = remember(context) { SyncPreferences.getInstance(context) }
   val uiPrefs by appPrefs.uiPrefs.collectAsState()
   val galleryState by galleryViewModel.uiState.collectAsState()
   val syncState by syncViewModel.uiState.collectAsState()
@@ -174,11 +172,6 @@ fun CharmeraApp(
     }
   }
 
-  val photoAccess = rememberPhotoAccessRequest(
-    onAnswered = syncPrefs::setPhotoAccessAnswered,
-    onAccessChanged = galleryViewModel::refreshPhoneGallery,
-  )
-
   CharmeraAppShell(
     galleryState = galleryState,
     syncState = syncState,
@@ -228,9 +221,6 @@ fun CharmeraApp(
     onDeleteItem = { item ->
       pendingDeleteDialogItems = listOf(item)
     },
-    onGalleryShown = { if (!syncPrefs.photoAccessAnswered.value) photoAccess.askFirstTime() },
-    hasPhotoAccess = photoAccess.isFull,
-    onAllowPhotoAccess = photoAccess::askAgain,
   )
 
   if (pendingDeleteDialogItems.isNotEmpty()) {
@@ -309,9 +299,6 @@ fun CharmeraAppShell(
   onShareItem: (PhoneMediaItem) -> Unit = {},
   onRotateItem: (PhoneMediaItem) -> Unit = {},
   onDeleteItem: (PhoneMediaItem) -> Unit = {},
-  onGalleryShown: () -> Unit = {},
-  hasPhotoAccess: Boolean = true,
-  onAllowPhotoAccess: () -> Unit = {},
 ) {
   var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
   var showSettings by rememberSaveable { mutableStateOf(initialShowSettings) }
@@ -331,9 +318,6 @@ fun CharmeraAppShell(
   val selectEdition: (BlindBoxEdition) -> Unit = { edition ->
     previewEdition = edition
     onSelectEdition?.invoke(edition)
-  }
-  LaunchedEffect(showBlindBox) {
-    if (!showBlindBox) onGalleryShown()
   }
   // With nothing in the gallery there is nothing to switch between
   val showBottomBar = !galleryState.isSelectionMode && galleryState.allMedia.isNotEmpty()
@@ -563,8 +547,6 @@ fun CharmeraAppShell(
               onSyncNow = onSyncNow,
               onCleanUpCharmera = onCleanUpCharmera,
               onClose = { showSettings = false },
-              hasPhotoAccess = hasPhotoAccess,
-              onAllowPhotoAccess = onAllowPhotoAccess,
             )
           }
         }
