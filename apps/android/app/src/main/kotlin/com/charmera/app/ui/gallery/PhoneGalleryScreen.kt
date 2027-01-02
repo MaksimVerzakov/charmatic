@@ -25,7 +25,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -86,11 +85,8 @@ import com.charmera.app.data.media.PhoneMediaItem
 import com.charmera.app.data.media.RelativeDateFormatter
 import com.charmera.app.data.media.ThumbnailLoader
 import com.charmera.app.data.media.spokenDescription
-import com.charmera.app.ui.components.CharmeraEditionCard
 import com.charmera.app.ui.components.CharmeraEmptyState
 import com.charmera.app.ui.components.CharmeraFastScroller
-import com.charmera.app.ui.components.CharmeraStorageCard
-import com.charmera.app.ui.components.CharmeraSyncCard
 import com.charmera.app.ui.components.GalleryTab
 import com.charmera.app.ui.sync.SyncUiState
 import com.charmera.app.ui.theme.BlindBoxEdition
@@ -127,11 +123,8 @@ fun PhoneGalleryScreen(
   onConnectCamera: () -> Unit,
   onCancelSync: () -> Unit,
   onSyncNow: () -> Unit,
-  onCleanUpCharmera: () -> Unit,
   onItemClick: (PhoneMediaItem) -> Unit,
   selectedEdition: BlindBoxEdition,
-  onSelectEdition: (BlindBoxEdition) -> Unit,
-  onOpenBlindBox: () -> Unit,
   onToggleSelection: (String) -> Unit = {},
   tilePositions: MediaTilePositions = remember { MediaTilePositions() },
   viewedItemId: String? = null,
@@ -182,11 +175,8 @@ fun PhoneGalleryScreen(
         onConnectCamera = onConnectCamera,
         onCancelSync = onCancelSync,
         onSyncNow = onSyncNow,
-        onCleanUpCharmera = onCleanUpCharmera,
         onItemClick = onItemClick,
         selectedEdition = selectedEdition,
-        onSelectEdition = onSelectEdition,
-        onOpenBlindBox = onOpenBlindBox,
         onToggleSelection = onToggleSelection,
         tilePositions = tilePositions,
         viewedItemId = viewedItemId,
@@ -223,11 +213,8 @@ private fun GalleryModeContent(
   onConnectCamera: () -> Unit,
   onCancelSync: () -> Unit,
   onSyncNow: () -> Unit,
-  onCleanUpCharmera: () -> Unit,
   onItemClick: (PhoneMediaItem) -> Unit,
   selectedEdition: BlindBoxEdition,
-  onSelectEdition: (BlindBoxEdition) -> Unit,
-  onOpenBlindBox: () -> Unit,
   onToggleSelection: (String) -> Unit,
   tilePositions: MediaTilePositions,
   viewedItemId: String?,
@@ -252,37 +239,14 @@ private fun GalleryModeContent(
     }
 
     uiState.isGalleryEmpty -> {
-      Column(
-        modifier = Modifier
-          .fillMaxSize()
-          .verticalScroll(rememberScrollState())
-          .padding(CharmeraSpacing.Lg),
-        verticalArrangement = Arrangement.spacedBy(CharmeraSpacing.Lg),
-      ) {
-        CharmeraEditionCard(
-          selectedEdition = selectedEdition,
-          onSelectEdition = onSelectEdition,
-          onOpenBlindBox = onOpenBlindBox,
-        )
-        CharmeraStorageCard(
-          isDeviceConnected = uiState.isCameraMounted,
-          cameraStorageStats = uiState.cameraStorageStats,
-          cleanupState = uiState.cleanupState,
-          canCleanUp = !isSyncingNow,
-          onCleanUpCharmera = onCleanUpCharmera,
-        )
-        CharmeraSyncCard(
-          syncState = syncState,
-          isConnecting = uiState.isMountingCamera,
-          isDeviceConnected = uiState.isCameraMounted,
-          isUsbAttached = uiState.isUsbAttachedOnly,
-          cameraProblem = uiState.cameraProblem,
-          canSync = !uiState.cleanupState.isBusy,
-          onConnectCamera = onConnectCamera,
-          onCancelSync = onCancelSync,
-          onSyncNow = onSyncNow,
-        )
-      }
+      ConnectCharmeraScreen(
+        uiState = uiState,
+        syncState = syncState,
+        edition = selectedEdition,
+        onConnectCamera = onConnectCamera,
+        onCancelSync = onCancelSync,
+        onSyncNow = onSyncNow,
+      )
     }
 
     !hasItems -> {

@@ -45,7 +45,7 @@ class MainFlowsTest {
     context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
     find(By.text("Pick a blind box"))
     find(By.text("Skip")).click()
-    find(By.text("Plug in over USB-C to sync."))
+    find(By.text("Connect your Charmera"))
   }
 
   @Test

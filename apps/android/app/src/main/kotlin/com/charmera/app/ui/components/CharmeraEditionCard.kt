@@ -25,8 +25,8 @@ import com.charmera.app.ui.theme.CharmeraSpacing
 import com.charmera.app.ui.theme.CharmeraTheme
 
 /**
- * "Select your Charmera" card with the 1987 / Millennium switch and the live 3D camera, shared by
- * Settings and the empty gallery. `Blind box` leaves the choice to chance instead. Switching picks a camera of that series right away, so the 3D
+ * "Select your Charmera" card with the 1987 / Millennium switch and the live 3D camera, in
+ * Settings. `Blind box` leaves the choice to chance instead. Switching picks a camera of that series right away, so the 3D
  * camera, the strip and the app theme always show the same design.
  */
 @Composable

@@ -101,7 +101,7 @@ data class PhoneGalleryUiState(
   val selectedItems: List<PhoneMediaItem>
     get() = if (selectedIds.isEmpty()) emptyList() else allMedia.filter { it.id in selectedIds }
 
-  /** Nothing to show on either tab, so the main screen offers the camera picker and connection instead. */
+  /** Nothing to show on either tab, so the main screen asks to connect the camera instead. */
   val isGalleryEmpty: Boolean
     get() = allMedia.isEmpty() && !isLoadingGallery
 
